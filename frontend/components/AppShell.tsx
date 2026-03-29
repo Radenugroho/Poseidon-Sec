@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { Hash, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { AppSidebar } from "@/components/AppSidebar";
+import { PoseidonMark } from "@/components/BrandMarks";
 import { siteConfig } from "@/lib/site-config";
 
 const SIDEBAR_COLLAPSED_KEY = "poseidon-sidebar-collapsed";
@@ -94,11 +95,7 @@ export function AppShell({ children }: AppShellProps) {
           <Menu className="h-5 w-5" strokeWidth={1.75} />
         </button>
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <Hash
-            className="h-6 w-6 shrink-0 text-poseidon-accent"
-            strokeWidth={2.25}
-            aria-hidden
-          />
+          <PoseidonMark className="h-6 w-6 shrink-0 object-contain" />
           <span className="truncate font-display text-base font-semibold tracking-tight text-poseidon-text">
             {siteConfig.name}
             <span className="text-poseidon-accent">.</span>

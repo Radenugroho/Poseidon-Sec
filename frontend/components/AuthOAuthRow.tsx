@@ -1,8 +1,8 @@
 "use client";
 
 import { useLoginWithOAuth } from "@privy-io/react-auth";
-import { GitBranch } from "lucide-react";
 import { useCallback, useState } from "react";
+import { OAuthMark } from "@/components/BrandMarks";
 
 export function AuthOAuthRow() {
   const { initOAuth } = useLoginWithOAuth();
@@ -31,9 +31,7 @@ export function AuthOAuthRow() {
         className="poseidon-auth-btn poseidon-auth-btn--oauth"
         onClick={() => void runOAuth("google")}
       >
-        <span className="poseidon-auth-google-mark" aria-hidden>
-          G
-        </span>
+        <OAuthMark provider="google" />
         {oauthBusy === "google" ? "Opening Google…" : "Continue with Google"}
       </button>
       <button
@@ -43,7 +41,7 @@ export function AuthOAuthRow() {
         className="poseidon-auth-btn poseidon-auth-btn--oauth"
         onClick={() => void runOAuth("github")}
       >
-        <GitBranch className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
+        <OAuthMark provider="github" />
         {oauthBusy === "github" ? "Opening GitHub…" : "Continue with GitHub"}
       </button>
     </>

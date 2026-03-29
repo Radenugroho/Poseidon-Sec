@@ -282,7 +282,7 @@ body {
   background-size: 40px 40px;
 }
 
-.poseidon-noise > * {
+.poseidon-app-layer {
   position: relative;
   z-index: 1;
 }
@@ -629,16 +629,14 @@ body {
   opacity: 0.55;
 }
 
-.poseidon-auth-google-mark {
+.poseidon-auth-oauth-mark {
   display: flex;
   height: 1.25rem;
   width: 1.25rem;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   border-radius: 999px;
-  background: var(--poseidon-text);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--poseidon-bg);
+  background: #fff;
 }

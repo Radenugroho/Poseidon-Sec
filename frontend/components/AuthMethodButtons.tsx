@@ -1,7 +1,7 @@
 "use client";
 
-import { GitBranch } from "lucide-react";
 import { AuthOAuthRow } from "@/components/AuthOAuthRow";
+import { OAuthMark } from "@/components/BrandMarks";
 import { WalletConnectButton } from "@/components/wallet-connect-button";
 import { isPrivyConfigured } from "@/lib/privy-env";
 
@@ -40,9 +40,7 @@ export function AuthMethodButtons({
             title="Add NEXT_PUBLIC_PRIVY_APP_ID to .env.local (from the Privy dashboard)"
             className="poseidon-auth-btn poseidon-auth-btn--oauth"
           >
-            <span className="poseidon-auth-google-mark" aria-hidden>
-              G
-            </span>
+            <OAuthMark provider="google" />
             Continue with Google
           </button>
           <button
@@ -51,7 +49,7 @@ export function AuthMethodButtons({
             title="Add NEXT_PUBLIC_PRIVY_APP_ID to .env.local (from the Privy dashboard)"
             className="poseidon-auth-btn poseidon-auth-btn--oauth"
           >
-            <GitBranch className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
+            <OAuthMark provider="github" />
             Continue with GitHub
           </button>
         </>

@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -14,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { AuthMethodButtons } from "@/components/AuthMethodButtons";
+import { PoseidonMark } from "@/components/BrandMarks";
 import { isPrivyConfigured } from "@/lib/privy-env";
 import { isPrimaryNavActive, primaryNav } from "@/lib/nav";
 import { siteConfig } from "@/lib/site-config";
@@ -54,14 +54,7 @@ export function AppSidebar({
           <div
             className={`flex items-start gap-3 ${collapsed ? "lg:flex-col lg:items-center lg:gap-2" : ""}`}
           >
-            <Image
-              src="/logo-trident.png"
-              alt=""
-              width={56}
-              height={56}
-              className="mt-0.5 h-7 w-7 shrink-0 object-contain"
-              priority
-            />
+            <PoseidonMark className="mt-0.5 h-7 w-7 shrink-0 object-contain" priority />
             <div className={collapsed ? "lg:hidden" : ""}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-display text-[1.45rem] font-semibold tracking-tight text-white">

@@ -3,7 +3,8 @@ import { AuditsPageClient } from "@/components/AuditsPageClient";
 
 export const metadata: Metadata = {
   title: "History",
-  description: "Past AI audit scans and reports.",
+  description:
+    "Local browser history of AI-assisted smart contract scans, methodology, and reports.",
 };
 
 export default function AuditsPage() {

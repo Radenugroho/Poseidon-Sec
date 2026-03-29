@@ -2,17 +2,8 @@
 
 import { Wallet } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  useConnectWallet,
-  useDisconnectWallet,
-  useWallet,
-} from "@solana/react-hooks";
-
-const CONNECTORS = [
-  { id: "wallet-standard:phantom", label: "Phantom" },
-  { id: "wallet-standard:solflare", label: "Solflare" },
-  { id: "wallet-standard:backpack", label: "Backpack" },
-] as const;
+import { useWalletConnection } from "@solana/react-hooks";
+import { WalletConnectModal } from "@/components/wallet-connect-modal";
 
 function truncateAddress(address: string) {
   return `${address.slice(0, 4)}…${address.slice(-4)}`;
@@ -28,57 +19,75 @@ export function WalletConnectButton({
   dense = false,
   className = "",
 }: WalletConnectButtonProps) {
-  const wallet = useWallet();
-  const connectWallet = useConnectWallet();
-  const disconnectWallet = useDisconnectWallet();
+  const { connectors, connect, disconnect, wallet, status, isReady } =
+    useWalletConnection();
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
+  /** Disconnected: welcome modal. Connected: address / disconnect menu */
+  const [modalOpen, setModalOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const isConnected = wallet.status === "connected";
+  const isConnected = status === "connected";
   const address =
-    isConnected && wallet.session
-      ? wallet.session.account.address.toString()
-      : null;
+    isConnected && wallet ? wallet.account.address.toString() : null;
 
   useEffect(() => {
-    if (!open) return;
+    if (!menuOpen) return;
     const onDocClick = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(e.target as Node)) setMenuOpen(false);
     };
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
-  }, [open]);
+  }, [menuOpen]);
 
   const handleConnect = useCallback(
     async (connectorId: string) => {
       setError(null);
       try {
-        await connectWallet(connectorId, { autoConnect: true });
-        setOpen(false);
+        await connect(connectorId);
+        setModalOpen(false);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Unable to connect");
+        let msg =
+          err instanceof Error
+            ? err.message
+            : typeof err === "object" && err !== null && "message" in err
+              ? String((err as { message: unknown }).message)
+              : "Unable to connect";
+        if (!msg.trim() || msg === "{}") {
+          msg =
+            "Wallet declined or closed the request. Unlock the extension and try again.";
+        }
+        setError(msg);
       }
     },
-    [connectWallet],
+    [connect],
   );
 
   const handleDisconnect = useCallback(async () => {
     setError(null);
     try {
-      await disconnectWallet();
-      setOpen(false);
+      await disconnect();
+      setMenuOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to disconnect");
     }
-  }, [disconnectWallet]);
+  }, [disconnect]);
 
   return (
     <div ref={rootRef} className={`relative w-full ${className}`}>
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (isConnected) {
+            setMenuOpen((v) => !v);
+          } else {
+            setError(null);
+            setModalOpen(true);
+          }
+        }}
         className="poseidon-auth-btn poseidon-auth-btn--email w-full"
+        aria-haspopup={isConnected ? "menu" : "dialog"}
+        aria-expanded={isConnected ? menuOpen : modalOpen}
       >
         <Wallet className="h-4 w-4 shrink-0 opacity-90" strokeWidth={2} aria-hidden />
         {address ? (
@@ -86,57 +95,50 @@ export function WalletConnectButton({
         ) : (
           <span>Connect wallet</span>
         )}
-        <span className="text-[10px] opacity-80">{open ? "▲" : "▼"}</span>
+        {isConnected ? (
+          <span className="text-[10px] opacity-80">{menuOpen ? "▲" : "▼"}</span>
+        ) : null}
       </button>
 
-      {open ? (
+      <WalletConnectModal
+        open={!isConnected && modalOpen}
+        onClose={() => {
+          setModalOpen(false);
+          setError(null);
+        }}
+        connectors={connectors}
+        isReady={isReady}
+        error={error}
+        onConnect={handleConnect}
+      />
+
+      {isConnected && menuOpen ? (
         <div
           className={`absolute left-0 right-0 z-20 min-w-[220px] rounded-2xl border border-[var(--poseidon-border-strong)] bg-[var(--poseidon-surface-elevated)] p-3 shadow-lg ring-1 ring-white/5 ${
             dense ? "bottom-full mb-2" : "top-full mt-2"
           }`}
           role="menu"
         >
-          {isConnected ? (
-            <div className="space-y-3">
-              <div className="rounded-xl border border-[var(--poseidon-border)] bg-[var(--poseidon-bg-2)] px-3 py-2">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[var(--poseidon-muted)]">
-                  Browser wallet (devnet)
-                </p>
-                <p
-                  className="mt-1 font-mono text-sm text-[var(--poseidon-text)]"
-                  title={address ?? ""}
-                >
-                  {address ? truncateAddress(address) : ""}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => void handleDisconnect()}
-                className="w-full rounded-full border border-poseidon-border-strong bg-poseidon-bg px-4 py-2 text-sm font-medium text-poseidon-muted transition hover:border-poseidon-accent/35 hover:text-poseidon-text"
-              >
-                Disconnect
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--poseidon-muted)]">
-                Wallet Standard
+          <div className="space-y-3">
+            <div className="rounded-xl border border-[var(--poseidon-border)] bg-[var(--poseidon-bg-2)] px-3 py-2">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[var(--poseidon-muted)]">
+                Browser wallet (devnet)
               </p>
-              <div className="space-y-1.5">
-                {CONNECTORS.map((connector) => (
-                  <button
-                    key={connector.id}
-                    type="button"
-                    onClick={() => void handleConnect(connector.id)}
-                    className="flex w-full items-center justify-between rounded-full border border-poseidon-border-strong bg-poseidon-bg px-4 py-2 text-sm font-medium text-poseidon-muted transition hover:border-poseidon-accent/35 hover:text-poseidon-text"
-                  >
-                    <span>{connector.label}</span>
-                    <span className="text-xs text-[var(--poseidon-muted-2)]">Connect</span>
-                  </button>
-                ))}
-              </div>
+              <p
+                className="mt-1 font-mono text-sm text-[var(--poseidon-text)]"
+                title={address ?? ""}
+              >
+                {address ? truncateAddress(address) : ""}
+              </p>
             </div>
-          )}
+            <button
+              type="button"
+              onClick={() => void handleDisconnect()}
+              className="w-full rounded-full border border-poseidon-border-strong bg-poseidon-bg px-4 py-2 text-sm font-medium text-poseidon-muted transition hover:border-poseidon-accent/35 hover:text-poseidon-text"
+            >
+              Disconnect
+            </button>
+          </div>
           {error ? (
             <p className="mt-2 text-sm font-medium text-red-400">{error}</p>
           ) : null}

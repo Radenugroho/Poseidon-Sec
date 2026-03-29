@@ -30,6 +30,11 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.tagline,
+  icons: {
+    icon: "/poseidon-trident.png",
+    shortcut: "/poseidon-trident.png",
+    apple: "/poseidon-trident.png",
+  },
 };
 
 export default function RootLayout({
@@ -43,12 +48,14 @@ export default function RootLayout({
       className={`${dmSans.variable} ${syne.variable} ${dmMono.variable} h-full antialiased`}
     >
       <body className="poseidon-noise flex min-h-full flex-col font-sans">
-        <Providers>
-          <AppShell>
-            <main className="flex min-h-0 flex-1 flex-col">{children}</main>
-            <SiteFooter />
-          </AppShell>
-        </Providers>
+        <div className="poseidon-app-layer flex min-h-full flex-col">
+          <Providers>
+            <AppShell>
+              <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+              <SiteFooter />
+            </AppShell>
+          </Providers>
+        </div>
       </body>
     </html>
   );

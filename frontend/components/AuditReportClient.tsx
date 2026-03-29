@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { getStoredAudit } from "@/lib/audits-store";
+import { AuditFindingCard } from "@/components/AuditFindingCard";
 import {
   buildMockReportForScan,
   getStaticSampleReport,
@@ -124,45 +125,19 @@ export function AuditReportClient({ auditId }: { auditId: string }) {
             >
               Findings ({report.findings.length})
             </h2>
-            <ul className="mt-6 space-y-6">
+            <p className="mt-3 max-w-2xl rounded-lg border border-poseidon-accent/25 bg-poseidon-accent/[0.06] px-3 py-2 text-sm text-poseidon-muted">
+              <span className="font-medium text-poseidon-text">How to read:</span> each row is a
+              collapsed finding. <span className="text-poseidon-accent">Click it</span> to expand
+              the full audit layout: summary, vulnerability explained, root cause, affected code,
+              suggested fix, impact, remediation, and references.
+            </p>
+            <ul className="mt-6 list-none space-y-3 p-0 sm:space-y-4">
               {report.findings.map((f) => (
-                <li
+                <AuditFindingCard
                   key={f.id}
-                  id={`finding-${f.id}`}
-                  className="scroll-mt-36 rounded-2xl border border-poseidon-border border-l-4 border-l-poseidon-accent/50 bg-poseidon-surface-elevated/35 p-6"
-                >
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="font-mono text-xs text-poseidon-muted">
-                      {f.id}
-                    </span>
-                    <span className={severityClassName(f.severity)}>
-                      {f.severity}
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-display text-xl font-semibold tracking-tight text-poseidon-text">
-                    {f.title}
-                  </h3>
-                  <div className="mt-5 space-y-4 text-sm leading-relaxed text-poseidon-muted">
-                    <p>
-                      <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-poseidon-muted-2">
-                        Description
-                      </span>
-                      {f.description}
-                    </p>
-                    <p>
-                      <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-poseidon-muted-2">
-                        Impact
-                      </span>
-                      {f.impact}
-                    </p>
-                    <p>
-                      <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-poseidon-muted-2">
-                        Recommendation
-                      </span>
-                      {f.recommendation}
-                    </p>
-                  </div>
-                </li>
+                  finding={f}
+                  severityClassName={severityClassName}
+                />
               ))}
             </ul>
           </section>

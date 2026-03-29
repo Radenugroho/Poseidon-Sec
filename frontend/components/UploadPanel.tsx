@@ -78,8 +78,8 @@ export function UploadPanel() {
     "focus:border-poseidon-accent focus:outline-none focus:ring-1 focus:ring-poseidon-accent/35";
 
   return (
-    <div className="w-full max-w-3xl text-left">
-      <div className="flex justify-center sm:justify-start" role="tablist" aria-label="Source">
+    <div className="mx-auto w-full max-w-3xl text-left">
+      <div className="flex justify-center" role="tablist" aria-label="Source">
         <div className="inline-flex rounded-full border border-poseidon-border bg-poseidon-bg p-0.5">
           {tabs.map((t) => (
             <button

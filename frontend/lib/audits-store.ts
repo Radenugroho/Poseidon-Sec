@@ -1,5 +1,9 @@
-import type { AuditReport } from "./mock-audit";
-import { buildMockReportForScan } from "./mock-audit";
+import type { AuditReport, FindingCounts, RiskBand } from "./mock-audit";
+import {
+  buildMockReportForScan,
+  countFindingSeverities,
+  riskBandFromCounts,
+} from "./mock-audit";
 
 const STORAGE_KEY = "poseidon-audits-v1";
 
@@ -9,6 +13,13 @@ export type StoredAuditMeta = {
   createdAt: string;
   status: "completed";
   stack: "solidity" | "rust";
+  findingCounts?: FindingCounts;
+  riskBand?: RiskBand;
+};
+
+export type StoredAuditMetaEnriched = StoredAuditMeta & {
+  findingCounts: FindingCounts;
+  riskBand: RiskBand;
 };
 
 function readRaw(): StoredAuditMeta[] {
@@ -43,6 +54,28 @@ export function appendStoredAudit(meta: StoredAuditMeta) {
   writeRaw(next);
 }
 
+/** Fills findingCounts and riskBand for rows saved before those fields existed. */
+export function enrichStoredAuditMeta(meta: StoredAuditMeta): StoredAuditMetaEnriched {
+  if (meta.findingCounts && meta.riskBand !== undefined) {
+    return {
+      ...meta,
+      findingCounts: meta.findingCounts,
+      riskBand: meta.riskBand,
+    };
+  }
+  let findingCounts = meta.findingCounts;
+  if (!findingCounts) {
+    const report = buildMockReportForScan({
+      id: meta.id,
+      title: meta.title,
+      stack: meta.stack,
+    });
+    findingCounts = countFindingSeverities(report.findings);
+  }
+  const riskBand = meta.riskBand ?? riskBandFromCounts(findingCounts);
+  return { ...meta, findingCounts, riskBand };
+}
+
 export function createMockAuditAndStore(input: {
   title: string;
   stack: "solidity" | "rust";
@@ -51,18 +84,22 @@ export function createMockAuditAndStore(input: {
     typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID()
       : `audit-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  const report = buildMockReportForScan({
+    id,
+    title: input.title,
+    stack: input.stack,
+  });
+  const findingCounts = countFindingSeverities(report.findings);
+  const riskBand = riskBandFromCounts(findingCounts);
   const meta: StoredAuditMeta = {
     id,
     title: input.title,
     createdAt: new Date().toISOString(),
     status: "completed",
     stack: input.stack,
+    findingCounts,
+    riskBand,
   };
   appendStoredAudit(meta);
-  const report = buildMockReportForScan({
-    id,
-    title: input.title,
-    stack: input.stack,
-  });
   return { meta, report };
 }
