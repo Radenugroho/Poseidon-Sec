@@ -1,22 +1,17 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-The app package lives in this `frontend/` directory. From the repository root, use `cd frontend` before installing or running scripts.
+**Clone and run from the repo root:** see the [root README](../README.md) (environment variables, `cd frontend`, and full local setup).
 
 ## Getting Started
 
-First, install dependencies and run the development server:
+If you are already in this `frontend/` directory:
 
 ```bash
-cd frontend
 npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
+
+You can also use `yarn dev`, `pnpm dev`, or `bun dev` instead of `npm run dev`.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
