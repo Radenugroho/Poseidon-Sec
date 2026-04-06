@@ -1,0 +1,2 @@
+# Next.js app is in frontend/; ignore accidental artifacts at repo root
+/.next/

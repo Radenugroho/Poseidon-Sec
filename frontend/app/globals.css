@@ -1,0 +1,642 @@
+@import "tailwindcss";
+
+:root {
+  --poseidon-bg: #080a0f;
+  --poseidon-bg-2: #0d1018;
+  --poseidon-surface: #111520;
+  --poseidon-surface-elevated: #1a2035;
+  --poseidon-sidebar: #06080e;
+  --poseidon-sidebar-border: rgba(120, 140, 200, 0.12);
+  --poseidon-topbar-bg: rgba(8, 10, 15, 0.72);
+  --poseidon-border: rgba(120, 140, 200, 0.1);
+  --poseidon-border-strong: rgba(120, 140, 200, 0.18);
+  --poseidon-text: #e8ebf4;
+  --poseidon-muted: #8b94b8;
+  --poseidon-muted-2: #5a6285;
+  --poseidon-accent: #00f5e4;
+  --poseidon-accent-dim: rgba(0, 245, 228, 0.12);
+  --poseidon-purple: #7b5cf5;
+  --poseidon-purple-dim: rgba(123, 92, 245, 0.15);
+  --poseidon-warn: #ffb240;
+  --poseidon-glow: rgba(0, 245, 228, 0.35);
+  --poseidon-glow-purple: rgba(123, 92, 245, 0.25);
+  /* Single solid primary (all filled buttons / CTAs) */
+  --poseidon-btn-primary: var(--poseidon-accent);
+  --poseidon-btn-on-primary: var(--poseidon-bg);
+  --poseidon-btn-primary-shadow: color-mix(in srgb, var(--poseidon-accent) 28%, transparent);
+  --poseidon-btn-primary-hover: color-mix(in srgb, var(--poseidon-accent) 86%, white);
+  /* Finding severity (report UI) */
+  --poseidon-severity-critical-bg: color-mix(in srgb, #ef4444 20%, transparent);
+  --poseidon-severity-critical-text: #fecaca;
+  --poseidon-severity-critical-ring: color-mix(in srgb, #ef4444 30%, transparent);
+  --poseidon-severity-high-bg: color-mix(in srgb, #f97316 20%, transparent);
+  --poseidon-severity-high-text: #fed7aa;
+  --poseidon-severity-high-ring: color-mix(in srgb, #f97316 30%, transparent);
+  --poseidon-severity-medium-bg: color-mix(in srgb, #f59e0b 15%, transparent);
+  --poseidon-severity-medium-text: #fde68a;
+  --poseidon-severity-medium-ring: color-mix(in srgb, #f59e0b 25%, transparent);
+  --poseidon-severity-low-bg: color-mix(in srgb, #38bdf8 15%, transparent);
+  --poseidon-severity-low-text: #bae6fd;
+  --poseidon-severity-low-ring: color-mix(in srgb, #38bdf8 25%, transparent);
+  --poseidon-severity-info-bg: color-mix(in srgb, #94a3b8 15%, transparent);
+  --poseidon-severity-info-text: #cbd5e1;
+  --poseidon-severity-info-ring: color-mix(in srgb, #94a3b8 25%, transparent);
+  --app-sidebar-w: 16rem;
+  --background: var(--poseidon-bg);
+  --foreground: var(--poseidon-text);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-poseidon-bg: var(--poseidon-bg);
+  --color-poseidon-bg-2: var(--poseidon-bg-2);
+  --color-poseidon-surface: var(--poseidon-surface);
+  --color-poseidon-surface-elevated: var(--poseidon-surface-elevated);
+  --color-poseidon-border: var(--poseidon-border);
+  --color-poseidon-border-strong: var(--poseidon-border-strong);
+  --color-poseidon-muted: var(--poseidon-muted);
+  --color-poseidon-muted-2: var(--poseidon-muted-2);
+  --color-poseidon-accent: var(--poseidon-accent);
+  --color-poseidon-accent-dim: var(--poseidon-accent-dim);
+  --color-poseidon-purple: var(--poseidon-purple);
+  --color-poseidon-purple-dim: var(--poseidon-purple-dim);
+  --color-poseidon-warn: var(--poseidon-warn);
+  --color-poseidon-sidebar: var(--poseidon-sidebar);
+  --color-poseidon-sidebar-border: var(--poseidon-sidebar-border);
+  --color-poseidon-topbar-bg: var(--poseidon-topbar-bg);
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+}
+
+[data-sidebar="collapsed"] {
+  --app-sidebar-w: 4.5rem;
+}
+
+@keyframes poseidon-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body {
+  background: var(--poseidon-bg);
+  color: var(--poseidon-text);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+}
+
+/* Section shell + marketing rhythm */
+.poseidon-section {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 80rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .poseidon-section {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+.poseidon-section--tight {
+  max-width: 64rem;
+}
+
+/* Focus ring (interactive controls) */
+.poseidon-focus:focus-visible {
+  outline: 2px solid var(--poseidon-accent);
+  outline-offset: 2px;
+}
+
+.poseidon-focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Staggered entrance — set --poseidon-stagger on parent; children use .poseidon-enter */
+.poseidon-enter {
+  opacity: 0;
+  animation: poseidon-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--poseidon-stagger, 0) * 80ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poseidon-enter {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+}
+
+/* Hero visual anchor (CSS-only depth) */
+.poseidon-hero-anchor {
+  position: relative;
+  min-height: 12rem;
+  isolation: isolate;
+}
+
+@media (min-width: 1024px) {
+  .poseidon-hero-anchor {
+    min-height: 16rem;
+  }
+}
+
+.poseidon-hero-anchor__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(48px);
+  pointer-events: none;
+}
+
+.poseidon-hero-anchor__orb--a {
+  right: 10%;
+  top: 15%;
+  width: min(280px, 55vw);
+  height: min(280px, 55vw);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--poseidon-accent) 32%, transparent) 0%,
+    transparent 70%
+  );
+  opacity: 0.5;
+}
+
+.poseidon-hero-anchor__orb--b {
+  right: 25%;
+  bottom: 5%;
+  width: min(200px, 45vw);
+  height: min(200px, 45vw);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--poseidon-accent) 35%, transparent) 0%,
+    transparent 65%
+  );
+  opacity: 0.4;
+}
+
+/* Homepage CTA band (token-driven, no fuchsia) */
+.poseidon-cta-band {
+  overflow: hidden;
+  border-radius: 2rem;
+  border: 1px solid var(--poseidon-border);
+  background:
+    radial-gradient(
+      circle at 0% 0%,
+      color-mix(in srgb, var(--poseidon-accent) 14%, transparent),
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 100% 80%,
+      color-mix(in srgb, var(--poseidon-accent) 6%, transparent),
+      transparent 50%
+    ),
+    linear-gradient(
+      105deg,
+      color-mix(in srgb, var(--poseidon-surface-elevated) 92%, transparent) 0%,
+      var(--poseidon-bg) 100%
+    );
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.48);
+}
+
+/* Severity pills (audit findings) */
+.poseidon-severity {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.125rem 0.625rem;
+  font-family: var(--font-dm-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.poseidon-severity--critical {
+  background: var(--poseidon-severity-critical-bg);
+  color: var(--poseidon-severity-critical-text);
+  box-shadow: 0 0 0 1px var(--poseidon-severity-critical-ring);
+}
+
+.poseidon-severity--high {
+  background: var(--poseidon-severity-high-bg);
+  color: var(--poseidon-severity-high-text);
+  box-shadow: 0 0 0 1px var(--poseidon-severity-high-ring);
+}
+
+.poseidon-severity--medium {
+  background: var(--poseidon-severity-medium-bg);
+  color: var(--poseidon-severity-medium-text);
+  box-shadow: 0 0 0 1px var(--poseidon-severity-medium-ring);
+}
+
+.poseidon-severity--low {
+  background: var(--poseidon-severity-low-bg);
+  color: var(--poseidon-severity-low-text);
+  box-shadow: 0 0 0 1px var(--poseidon-severity-low-ring);
+}
+
+.poseidon-severity--info {
+  background: var(--poseidon-severity-info-bg);
+  color: var(--poseidon-severity-info-text);
+  box-shadow: 0 0 0 1px var(--poseidon-severity-info-ring);
+}
+
+/* Sidebar depth */
+.poseidon-sidebar-shadow {
+  box-shadow: 24px 0 48px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Noise + grid atmosphere (mainUniqueDesign) */
+.poseidon-noise {
+  position: relative;
+  isolation: isolate;
+}
+
+.poseidon-noise::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+.poseidon-noise::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(120, 140, 200, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 140, 200, 0.028) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.poseidon-app-layer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Hero / marketing gradient text */
+.poseidon-gradient-text {
+  display: inline-block;
+  background-image: linear-gradient(
+    112deg,
+    #4a5870 0%,
+    #5f7ea6 16%,
+    #c3ccd4 32%,
+    #4d6d97 48%,
+    #d8dee4 64%,
+    #6286b4 82%,
+    #445066 100%
+  );
+  background-size: 220% auto;
+  filter: drop-shadow(0 0 18px rgba(110, 148, 198, 0.16));
+  text-shadow:
+    0 0 8px rgba(192, 198, 205, 0.1),
+    0 0 18px rgba(84, 117, 168, 0.22),
+    0 0 36px rgba(210, 216, 222, 0.06);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: poseidon-silver-glow 6s ease-in-out infinite;
+}
+
+@keyframes poseidon-silver-glow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+    text-shadow:
+      0 0 8px rgba(192, 198, 205, 0.08),
+      0 0 18px rgba(84, 117, 168, 0.18),
+      0 0 36px rgba(210, 216, 222, 0.05);
+  }
+  50% {
+    background-position: 100% 50%;
+    text-shadow:
+      0 0 10px rgba(205, 211, 217, 0.12),
+      0 0 22px rgba(96, 133, 191, 0.26),
+      0 0 40px rgba(224, 229, 234, 0.06);
+  }
+}
+
+/* Scrollbar (dashboard-style) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2f45 var(--poseidon-bg-2);
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--poseidon-bg-2);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #2a2f45;
+  border-radius: 999px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Sign-up panel + OAuth buttons (SignUpPanel, ProfessionalCta, AuthMethodButtons) */
+/* -------------------------------------------------------------------------- */
+
+.poseidon-signup-panel {
+  border-radius: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--poseidon-border-strong) 40%, transparent);
+  background: color-mix(in srgb, var(--poseidon-surface) 82%, transparent);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.poseidon-signup-panel--flush {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.poseidon-signup-panel--hero .poseidon-signup-title {
+  margin-top: 1.5rem;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 700;
+}
+
+.poseidon-signup-panel--hero .poseidon-signup-lede {
+  font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+  font-weight: 300;
+}
+
+.poseidon-signup-panel--hero .poseidon-signup-perk-body {
+  font-size: 1rem;
+}
+
+.poseidon-signup-panel--hero .poseidon-signup-perk-body--long {
+  font-size: 0.9375rem;
+}
+
+.poseidon-signup-grid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .poseidon-signup-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5rem;
+  }
+}
+
+.poseidon-signup-eyebrow {
+  font-family: var(--font-dm-mono), ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--poseidon-muted-2);
+}
+
+.poseidon-signup-title {
+  margin-top: 0.5rem;
+  font-family: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(1.625rem, 4vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--poseidon-text);
+}
+
+.poseidon-signup-lede {
+  margin-top: 0.5rem;
+  max-width: 36rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--poseidon-muted);
+}
+
+.poseidon-signup-perks {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.poseidon-signup-perk {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.poseidon-signup-perk-icon {
+  display: flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--poseidon-accent) 32%, transparent);
+  background: color-mix(in srgb, var(--poseidon-accent-dim) 70%, transparent);
+  color: var(--poseidon-accent);
+}
+
+.poseidon-signup-perk-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.poseidon-signup-perk-body {
+  padding-top: 0.125rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--poseidon-text);
+}
+
+.poseidon-signup-perk-body--long {
+  font-weight: 400;
+  color: var(--poseidon-muted);
+}
+
+.poseidon-signup-auth-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.poseidon-signup-auth-label {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-dm-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--poseidon-muted-2);
+}
+
+@media (min-width: 1024px) {
+  .poseidon-signup-auth-label {
+    text-align: right;
+  }
+}
+
+.poseidon-auth-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.poseidon-auth-btn {
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: none;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  font-weight: 500;
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.poseidon-auth-btn:focus-visible {
+  outline: 2px solid var(--poseidon-accent);
+  outline-offset: 2px;
+}
+
+.poseidon-auth-btn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.poseidon-auth-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.poseidon-auth-stack--dense .poseidon-auth-btn {
+  padding: 0.625rem 1rem;
+  font-size: 0.75rem;
+}
+
+.poseidon-auth-stack:not(.poseidon-auth-stack--dense) .poseidon-auth-btn {
+  padding: 0.875rem 1.25rem;
+  font-size: 0.875rem;
+}
+
+.poseidon-auth-stack--prominent .poseidon-auth-btn {
+  min-height: 3.35rem;
+  padding: 0.75rem 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .poseidon-auth-stack--prominent .poseidon-auth-btn {
+    font-size: 0.95rem;
+  }
+}
+
+.poseidon-auth-btn--email {
+  background-color: var(--poseidon-btn-primary);
+  color: var(--poseidon-btn-on-primary);
+  box-shadow: 0 4px 22px var(--poseidon-btn-primary-shadow);
+}
+
+.poseidon-auth-btn--email:hover:not(:disabled) {
+  background-color: var(--poseidon-btn-primary-hover);
+}
+
+/* Shared solid primary (upload, inline CTAs) — cyan accent */
+.poseidon-btn-primary {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  background-color: var(--poseidon-btn-primary);
+  color: var(--poseidon-btn-on-primary);
+  font-family: var(--font-dm-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.875rem 1.25rem;
+  box-shadow: 0 4px 22px var(--poseidon-btn-primary-shadow);
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.poseidon-btn-primary:hover:not(:disabled) {
+  background-color: var(--poseidon-btn-primary-hover);
+}
+
+.poseidon-btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.poseidon-btn-primary:focus-visible {
+  outline: 2px solid var(--poseidon-accent);
+  outline-offset: 3px;
+}
+
+.poseidon-btn-primary:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Compact primary (e.g. toolbar) */
+.poseidon-btn-primary--sm {
+  width: auto;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.75rem;
+}
+
+.poseidon-auth-btn--oauth {
+  border: 1px solid var(--poseidon-border-strong);
+  background: var(--poseidon-bg);
+  color: var(--poseidon-muted);
+  opacity: 0.92;
+}
+
+.poseidon-auth-btn--oauth:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--poseidon-accent) 35%, var(--poseidon-border-strong));
+  color: var(--poseidon-text);
+}
+
+.poseidon-auth-btn--email:disabled,
+.poseidon-auth-btn--oauth:disabled {
+  opacity: 0.55;
+}
+
+.poseidon-auth-oauth-mark {
+  display: flex;
+  height: 1.25rem;
+  width: 1.25rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #fff;
+}
